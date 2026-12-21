@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS src.olist_products (
     product_width_cm INTEGER
 );
 
-CREATE TABLE IF NOT EXISTS src.olsit_geolocation (
+CREATE TABLE IF NOT EXISTS src.olist_geolocation (
     geolocation_zip_code_prefix TEXT,
     geolocation_lat DOUBLE PRECISION,
     geolocation_lng DOUBLE PRECISION,
@@ -82,4 +82,59 @@ CREATE TABLE IF NOT EXISTS src.product_category_name_translation (
     product_category_name TEXT,
     product_category_name_english TEXT
 );
+
+
+
+-- Vider les tables 
+
+TRUNCATE TABLE
+  src.olist_orders,
+  src.olist_order_items,
+  src.olist_order_payments,
+  src.olist_order_reviews,
+  src.olist_customers,
+  src.olist_sellers,
+  src.olist_products,
+  src.olist_geolocation,
+  src.product_category_name_translation;
+
+
+-- Chargement des donnees 
+
+COPY src.olist_orders
+FROM 'C:/temp/olist_data/olist_orders_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8', DELIMITER ',');
+
+COPY src.olist_order_items
+FROM 'C:/temp/olist_data/olist_order_items_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8', DELIMITER ',');
+
+COPY src.olist_order_payments
+FROM 'C:/temp/olist_data/olist_order_payments_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8', DELIMITER ',');
+
+COPY src.olist_order_reviews
+FROM 'C:/temp/olist_data/olist_order_reviews_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8', DELIMITER ',');
+
+COPY src.olist_customers
+FROM 'C:/temp/olist_data/olist_customers_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8', DELIMITER ',');
+
+COPY src.olist_sellers
+FROM 'C:/temp/olist_data/olist_sellers_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8', DELIMITER ',');
+
+COPY src.olist_products
+FROM 'C:/temp/olist_data/olist_products_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8', DELIMITER ',');
+
+COPY src.olist_geolocation
+FROM 'C:/temp/olist_data/olist_geolocation_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8', DELIMITER ',');
+
+COPY src.product_category_name_translation
+FROM 'C:/temp/olist_data/product_category_name_translation.csv'
+WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8', DELIMITER ',');
+
 
