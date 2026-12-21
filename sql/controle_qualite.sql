@@ -82,3 +82,8 @@ SELECT COUNT(*) AS nb_delivered_sans_date
 FROM src.olist_orders
 WHERE order_status = 'delivered'
   AND order_delivered_customer_date IS NULL;
+
+
+
+
+

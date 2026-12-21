@@ -137,4 +137,94 @@ COPY src.product_category_name_translation
 FROM 'C:/temp/olist_data/product_category_name_translation.csv'
 WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8', DELIMITER ',');
 
+-- Creation des tables de l'entropot
 
+
+-- Dimension DATE  
+CREATE TABLE IF NOT EXISTS dw.dim_date (
+    date_key      INTEGER PRIMARY KEY,
+    date_complet  DATE NOT NULL,
+    annee         INTEGER NOT NULL,
+    trimestre     INTEGER NOT NULL,
+    mois          TEXT NOT NULL
+	);
+
+-- Dimension CLIENT
+CREATE TABLE IF NOT EXISTS dw.dim_client (
+    client_key         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customer_unique_id TEXT NOT NULL UNIQUE  
+);
+
+-- Dimension VENDEUR
+CREATE TABLE IF NOT EXISTS dw.dim_vendeur (
+    vendeur_key BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    seller_id   TEXT NOT NULL UNIQUE         
+);
+
+-- Dimension GEOGRAPHIE (rôles : client / vendeur)
+CREATE TABLE IF NOT EXISTS dw.dim_geographie (
+    geo_key    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    code_postal TEXT,
+    latitude    DOUBLE PRECISION,
+    longitude   DOUBLE PRECISION,
+    ville       TEXT,
+    etat        TEXT,
+    UNIQUE (code_postal, ville, etat)
+);
+
+-- Dimension PRODUIT
+CREATE TABLE IF NOT EXISTS dw.dim_produit (
+    produit_key        BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    product_id         TEXT NOT NULL UNIQUE,  
+    categorie_portugais TEXT,
+    categorie_anglais   TEXT,
+    poids_g             INTEGER,
+    longueur_cm         INTEGER,
+    hauteur_cm          INTEGER,
+    largeur_cm          INTEGER,
+    nombre_photos       INTEGER
+);
+
+-- Dimension STATUT COMMANDE
+CREATE TABLE IF NOT EXISTS dw.dim_statut_commande (
+    statut_commande_key BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    statut_commande     TEXT NOT NULL UNIQUE
+);
+
+
+--Table de faits 
+CREATE TABLE IF NOT EXISTS dw.fact_ventes (
+    vente_key  BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    order_id            TEXT NOT NULL,
+    order_item_id       INTEGER NOT NULL,
+    date_achat_key      INTEGER NOT NULL REFERENCES dw.dim_date(date_key),
+    date_livraison_key  INTEGER NOT NULL REFERENCES dw.dim_date(date_key),
+    date_estimee_key    INTEGER NOT NULL REFERENCES dw.dim_date(date_key),
+    client_key          BIGINT NOT NULL REFERENCES dw.dim_client(client_key),
+    vendeur_key         BIGINT NOT NULL REFERENCES dw.dim_vendeur(vendeur_key),
+    produit_key         BIGINT NOT NULL REFERENCES dw.dim_produit(produit_key),
+    geo_client_key      BIGINT NOT NULL REFERENCES dw.dim_geographie(geo_key),
+    geo_vendeur_key     BIGINT NOT NULL REFERENCES dw.dim_geographie(geo_key),
+    statut_key BIGINT NOT NULL REFERENCES dw.dim_statut_commande(statut_commande_key),
+
+    -- Mesures
+    prix                NUMERIC(10,2) NOT NULL,
+    frais_port          NUMERIC(10,2) NOT NULL,
+    delai_livraison     INTEGER,   --(livraison - achat)
+    retard              INTEGER,   --(livraison - estimee)
+    note                INTEGER CHECK (note BETWEEN 1 AND 5),
+
+UNIQUE (order_id, order_item_id)
+);
+
+-- 8. Table des rejets
+
+CREATE TABLE IF NOT EXISTS dw.rejet_fact_ventes (
+    rejet_id      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    source_table  TEXT NOT NULL,
+    order_id      TEXT,
+    order_item_id TEXT,
+    motif_rejet   TEXT NOT NULL,
+    payload       JSONB,
+    rejected_at   TIMESTAMP NOT NULL DEFAULT now()
+);
