@@ -137,6 +137,53 @@ COPY src.product_category_name_translation
 FROM 'C:/temp/olist_data/product_category_name_translation.csv'
 WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8', DELIMITER ',');
 
+-- Creation des tables de prepartion (staging)
+
+-- 1 avis par commande (le plus récent)
+CREATE TABLE IF NOT EXISTS staging.stg_reviews_uniques (
+    order_id                TEXT PRIMARY KEY,
+    review_id               TEXT,
+    review_score            INTEGER,
+    review_creation_date    TIMESTAMP,
+    review_answer_timestamp TIMESTAMP
+);
+
+-- Produits avec catégories traduites + 'Unknown'
+CREATE TABLE IF NOT EXISTS staging.stg_produits_traduits (
+    product_id          TEXT PRIMARY KEY,
+    categorie_portugais TEXT NOT NULL,
+    categorie_anglais   TEXT NOT NULL,
+    poids_g             INTEGER,
+    longueur_cm         INTEGER,
+    hauteur_cm          INTEGER,
+    largeur_cm          INTEGER,
+    nombre_photos       INTEGER
+);
+
+-- Lignes d'articles préparées (grain = 1 article), clés résolues + motif_rejet
+CREATE TABLE IF NOT EXISTS staging.stg_lignes_ventes (
+    order_id           TEXT NOT NULL,
+    order_item_id      INTEGER NOT NULL,
+    order_status       TEXT,
+    date_achat_key     INTEGER NOT NULL,
+    date_livraison_key INTEGER NOT NULL,
+    date_estimee_key   INTEGER NOT NULL,
+    client_key         BIGINT,
+    vendeur_key        BIGINT,
+    produit_key        BIGINT,
+    geo_client_key     BIGINT NOT NULL,
+    geo_vendeur_key    BIGINT NOT NULL,
+    statut_key         BIGINT,
+    prix               NUMERIC(10,2),
+    frais_port         NUMERIC(10,2),
+    delai_livraison    INTEGER,
+    retard             INTEGER,
+    note               INTEGER,
+    motif_rejet        TEXT,          
+    PRIMARY KEY (order_id, order_item_id)
+);
+
+
 -- Creation des tables de l'entropot
 
 
@@ -148,6 +195,10 @@ CREATE TABLE IF NOT EXISTS dw.dim_date (
     trimestre     INTEGER NOT NULL,
     mois          TEXT NOT NULL
 	);
+
+INSERT INTO dw.dim_date (date_key, date_complet, annee, trimestre, mois)
+VALUES (0, DATE '1900-01-01', 1900, 1, 'Unknown')
+ON CONFLICT (date_key) DO NOTHING;
 
 -- Dimension CLIENT
 CREATE TABLE IF NOT EXISTS dw.dim_client (

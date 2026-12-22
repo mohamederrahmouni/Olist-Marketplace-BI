@@ -1,3 +1,4 @@
+
 -- verefications du nombre des lignes 
 
 SELECT 'orders' AS table_name, COUNT(*) AS total FROM src.olist_orders
@@ -61,7 +62,7 @@ it AS ( SELECT order_id, SUM(price + freight_value) AS total_commande
 SELECT COUNT(*) AS nb_commandes_avec_ecart
 FROM pay
 FULL JOIN it USING (order_id)
-WHERE ABS(
+WHERE total_paye IS NULL OR total_commande IS NULL OR ABS(
     COALESCE(total_paye, 0) - COALESCE(total_commande, 0)
 ) > 0.01;
 
