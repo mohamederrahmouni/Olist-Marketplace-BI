@@ -137,7 +137,7 @@ COPY src.product_category_name_translation
 FROM 'C:/temp/olist_data/product_category_name_translation.csv'
 WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8', DELIMITER ',');
 
--- Creation des tables de prepartion (staging)
+-- Creation des tables de preparation (staging)
 
 -- 1 avis par commande (le plus récent)
 CREATE TABLE IF NOT EXISTS staging.stg_reviews_uniques (
