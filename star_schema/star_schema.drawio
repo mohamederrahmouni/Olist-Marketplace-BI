@@ -1,0 +1,82 @@
+<mxfile host="Electron">
+  <diagram name="Schema en etoile Olist" id="PHc0FLoONDxEWqsyVVY9">
+    <mxGraphModel dx="1935" dy="1290" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="iZV89mxOL8zXPGJas82n-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#17365D;strokeColor=#17365D;fontColor=#FFFFFF;fontStyle=1;fontSize=22;align=left;verticalAlign=middle;spacingLeft=18;" value="Schema en etoile - Entrepot de donnees Olist" vertex="1">
+          <mxGeometry height="58" width="1720" x="40" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-2" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#52657A;fontSize=23;" value="Modele dimensionnel final - grain : une ligne par article commande (order_id, order_item_id)" vertex="1">
+          <mxGeometry height="28" width="1680" x="48" y="91" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8298;strokeWidth=1.5;fontColor=#172B4D;fontSize=16;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;spacingRight=10;" value="&lt;b&gt;dim_client&lt;/b&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; client_key&lt;br&gt;customer_unique_id" vertex="1">
+          <mxGeometry height="150" width="300" x="55" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8298;strokeWidth=1.5;fontColor=#172B4D;fontSize=16;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;spacingRight=10;" value="&lt;b&gt;dim_date&lt;/b&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; date_key&lt;br&gt;date_complet&lt;br&gt;jour, mois, trimestre, annee" vertex="1">
+          <mxGeometry height="175" width="330" x="735" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8298;strokeWidth=1.5;fontColor=#172B4D;fontSize=16;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;spacingRight=10;" value="&lt;b&gt;dim_statut&lt;/b&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; statut_key&lt;br&gt;statut_commande" vertex="1">
+          <mxGeometry height="145" width="300" x="1445" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8298;strokeWidth=1.5;fontColor=#172B4D;fontSize=16;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;spacingRight=10;" value="&lt;b&gt;dim_produit&lt;/b&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; produit_key&lt;br&gt;produit_id&lt;br&gt;categorie_portugais&lt;br&gt;categorie_anglais&lt;br&gt;poids_g&lt;br&gt;longueur_cm, hauteur_cm, largeur_cm&lt;br&gt;nom_longueur&lt;br&gt;description_longueur&lt;br&gt;nbre_photos" vertex="1">
+          <mxGeometry height="300" width="330" x="55" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8298;strokeWidth=1.5;fontColor=#172B4D;fontSize=16;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;spacingRight=10;" value="&lt;b&gt;dim_vendeur&lt;/b&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; vendeur_key&lt;br&gt;seller_id" vertex="1">
+          <mxGeometry height="145" width="300" x="55" y="870" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8298;strokeWidth=1.5;fontColor=#172B4D;fontSize=16;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;spacingRight=10;" value="&lt;b&gt;dim_geographie&lt;/b&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; geo_key&lt;br&gt;code_postal&lt;br&gt;latitude, longitude&lt;br&gt;ville&lt;br&gt;etat" vertex="1">
+          <mxGeometry height="190" width="300" x="1440" y="515" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEBFA;strokeColor=#2874A6;strokeWidth=2.2;fontColor=#172B4D;fontSize=14;align=left;verticalAlign=top;spacingTop=32;spacingLeft=14;spacingRight=12;" value="&lt;div&gt;&lt;font face=&quot;Helvetica&quot; style=&quot;font-size: 20px;&quot;&gt;&lt;b&gt;&lt;font&gt;fact_ventes&lt;/font&gt;&lt;/b&gt;&lt;/font&gt;&lt;hr&gt;&lt;font face=&quot;Helvetica&quot; style=&quot;font-size: 20px;&quot;&gt;&lt;b&gt;PK&lt;/b&gt; vente_key&lt;/font&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;&lt;b&gt;DD&lt;/b&gt; order_id, order_item_id&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;&lt;b&gt;UK&lt;/b&gt; (order_id, order_item_id)&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;&lt;b&gt;FK&lt;/b&gt; date_achat_key&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;&lt;b&gt;FK&lt;/b&gt; date_livraison_key&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;&lt;b&gt;FK&lt;/b&gt; date_estimee_key&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;&lt;b&gt;FK&lt;/b&gt; client_key&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;&lt;b&gt;FK&lt;/b&gt; vendeur_key&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;&lt;b&gt;FK&lt;/b&gt; produit_key&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;&lt;b&gt;FK&lt;/b&gt; geo_client_key&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;&lt;b&gt;FK&lt;/b&gt; geo_vendeur_key&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;&lt;b&gt;FK&lt;/b&gt; statut_key&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;&lt;b&gt;Mesures&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;prix&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;frais_port&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;delai_livraison&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;retard&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Helvetica&quot;&gt;note&lt;/font&gt;&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="620" width="570" x="610" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-10" edge="1" parent="1" source="iZV89mxOL8zXPGJas82n-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;fontSize=12;fontColor=#334155;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.22;fontStyle=1" target="iZV89mxOL8zXPGJas82n-9" value="client_key">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-11" edge="1" parent="1" source="iZV89mxOL8zXPGJas82n-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;fontSize=12;fontColor=#334155;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.55;fontStyle=1" target="iZV89mxOL8zXPGJas82n-9" value="produit_key">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-12" edge="1" parent="1" source="iZV89mxOL8zXPGJas82n-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;fontSize=12;fontColor=#334155;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.86;fontStyle=1" target="iZV89mxOL8zXPGJas82n-9" value="vendeur_key">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-13" edge="1" parent="1" source="iZV89mxOL8zXPGJas82n-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;fontSize=12;fontColor=#334155;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.18;fontStyle=1" target="iZV89mxOL8zXPGJas82n-9" value="statut_key">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-14" edge="1" parent="1" source="iZV89mxOL8zXPGJas82n-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;fontSize=12;fontColor=#334155;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.35;entryX=1;entryY=0.65;fontStyle=1" target="iZV89mxOL8zXPGJas82n-9" value="geo_client_key">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-15" edge="1" parent="1" source="iZV89mxOL8zXPGJas82n-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;fontSize=12;fontColor=#334155;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.75;entryX=1;entryY=0.82;fontStyle=1" target="iZV89mxOL8zXPGJas82n-9" value="geo_vendeur_key">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-16" edge="1" parent="1" source="iZV89mxOL8zXPGJas82n-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;fontSize=12;fontColor=#334155;labelBackgroundColor=#FFFFFF;exitX=0.35;exitY=1;entryX=0.35;entryY=0;fontStyle=5" target="iZV89mxOL8zXPGJas82n-9" value="date_achat_key (achat)">
+          <mxGeometry relative="1" x="0.1887" y="-12" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-17" edge="1" parent="1" source="iZV89mxOL8zXPGJas82n-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;fontSize=12;fontColor=#334155;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontStyle=5" target="iZV89mxOL8zXPGJas82n-9" value="date_livraison_key (livraison)">
+          <mxGeometry relative="1" x="0.5714" y="15" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-18" edge="1" parent="1" source="iZV89mxOL8zXPGJas82n-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.5;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;fontSize=12;fontColor=#334155;labelBackgroundColor=#FFFFFF;exitX=0.65;exitY=1;entryX=0.65;entryY=0;fontStyle=5" target="iZV89mxOL8zXPGJas82n-9" value="date_estimee_key (estimee)">
+          <mxGeometry relative="1" x="0.3229" y="37" as="geometry">
+            <mxPoint x="30" y="15" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-19" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4F7FA;strokeColor=#B8C7D6;fontColor=#334155;fontSize=18;align=left;verticalAlign=middle;spacing=10;" value="&lt;b&gt;Grain&lt;/b&gt; : une ligne de fact_ventes represente un article d une commande.&lt;br&gt;Le couple (order_id, order_item_id) identifie chaque ligne de vente." vertex="1">
+          <mxGeometry height="80" width="640" x="410" y="1050" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-20" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4F7FA;strokeColor=#B8C7D6;fontColor=#334155;fontSize=18;align=left;verticalAlign=middle;spacing=10;" value="&lt;b&gt;Dimensions a roles multiples&lt;/b&gt;&lt;br&gt;dim_date : achat, livraison reelle, livraison estimee.&lt;br&gt;dim_geographie : localisation du client et du vendeur." vertex="1">
+          <mxGeometry height="125" width="510" x="1360" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4F7FA;strokeColor=#B8C7D6;fontColor=#334155;fontSize=18;align=left;verticalAlign=middle;spacing=10;" value="&lt;b&gt;Legende&lt;/b&gt; : PK = cle primaire ; FK = cle etrangere ; UK = contrainte d unicite ; DD = dimension degeneree (order_id)." vertex="1">
+          <mxGeometry height="48" width="1040" x="410" y="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="iZV89mxOL8zXPGJas82n-22" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#52657A;fontSize=26;" value="&lt;div&gt;Les cles de substitution sont generees dans staging puis copiees dans dw. Les mesures de niveau commande (delai, retard, note)&amp;nbsp;&lt;/div&gt;&lt;div&gt;doivent etre agregees sans double comptage au grain article.&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="1680" x="140" y="1220" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
