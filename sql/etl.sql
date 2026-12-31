@@ -1,4 +1,71 @@
-CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public;
+-- OLIST - ETAPE 2 - ALIMENTATION DE L ENTREPOT - PostgreSQL 16
+-- 9 tables SRC -> 8 tables STAGING -> 7 tables DW.
+-- Executer dans la nouvelle base olist_bi_final APRES creation_finale.sql.
+-- Ce script est prevu pour une base fraichement creee. Aucun DROP ni TRUNCATE.
+-- Si les SRC sont deja importees, executer seulement de BEGIN; a COMMIT;
+-- en omettant les 9 instructions COPY.
+-- En cas d'erreur : ROLLBACK; corriger, puis relancer le chargement.
+BEGIN;
+
+-- =============================================================
+-- 1. IMPORTER LES 9 CSV DANS SRC (Q2).
+-- Adapter les chemins si besoin. COPY lit les fichiers cote serveur.
+-- =============================================================
+COPY src.orders
+FROM 'C:/bi/archive/olist_orders_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, DELIMITER ',', ENCODING 'UTF8');
+
+COPY src.order_items
+FROM 'C:/bi/archive/olist_order_items_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, DELIMITER ',', ENCODING 'UTF8');
+
+COPY src.customers
+FROM 'C:/bi/archive/olist_customers_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, DELIMITER ',', ENCODING 'UTF8');
+
+COPY src.products
+FROM 'C:/bi/archive/olist_products_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, DELIMITER ',', ENCODING 'UTF8');
+
+COPY src.sellers
+FROM 'C:/bi/archive/olist_sellers_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, DELIMITER ',', ENCODING 'UTF8');
+
+COPY src.order_reviews
+FROM 'C:/bi/archive/olist_order_reviews_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, DELIMITER ',', ENCODING 'UTF8');
+
+COPY src.order_payments
+FROM 'C:/bi/archive/olist_order_payments_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, DELIMITER ',', ENCODING 'UTF8');
+
+COPY src.geolocation
+FROM 'C:/bi/archive/olist_geolocation_dataset.csv'
+WITH (FORMAT CSV, HEADER TRUE, DELIMITER ',', ENCODING 'UTF8');
+
+COPY src.category_translation
+FROM 'C:/bi/archive/product_category_name_translation.csv'
+WITH (FORMAT CSV, HEADER TRUE, DELIMITER ',', ENCODING 'UTF8');
+
+-- Pour ce jeu Olist complet, verifier les volumes de reference.
+-- Ce verrou evite notamment de charger deux fois un fichier CSV.
+DO $sources$
+BEGIN
+    IF (SELECT COUNT(*) FROM src.orders) <> 99441
+       OR (SELECT COUNT(*) FROM src.order_items) <> 112650
+       OR (SELECT COUNT(*) FROM src.customers) <> 99441
+       OR (SELECT COUNT(*) FROM src.products) <> 32951
+       OR (SELECT COUNT(*) FROM src.sellers) <> 3095
+       OR (SELECT COUNT(*) FROM src.order_reviews) <> 99224
+       OR (SELECT COUNT(*) FROM src.order_payments) <> 103886
+       OR (SELECT COUNT(*) FROM src.geolocation) <> 1000163
+       OR (SELECT COUNT(*) FROM src.category_translation) <> 71
+    THEN
+        RAISE EXCEPTION 'Nombre de lignes SRC non conforme au dataset Olist complet. Verifier les imports.';
+    END IF;
+END;
+$sources$;
+
 -- =============================================================
 -- 2. PREPARER LES SIX DIMENSIONS DANS STAGING.
 -- =============================================================
@@ -101,7 +168,6 @@ LEFT JOIN coordonnees c
 WHERE l.code_postal IS NOT NULL AND l.ville IS NOT NULL AND l.etat IS NOT NULL
 ORDER BY l.code_postal, l.ville, l.etat;
 
-
 -- =============================================================
 -- 3. PREPARER, CONTROLER ET REPARTIR LES VENTES DANS STAGING.
 -- =============================================================
@@ -201,9 +267,9 @@ ventes_controlees AS (
                WHEN delai_livraison < 0 THEN 'Delai de livraison negatif'
                WHEN retard < 0 THEN 'Retard negatif apres transformation'
                WHEN note IS NOT NULL AND note NOT BETWEEN 1 AND 5 THEN 'Note invalide'
-               ELSE NULL
-           END AS motif_rejet
-    FROM ventes_preparees p
+                ELSE NULL
+        END AS motif_rejet
+FROM ventes_preparees p
 ),
 rejets AS (
     INSERT INTO staging.rejets_ventes (
@@ -346,115 +412,83 @@ WITH controles(nom_table, attendu, obtenu) AS (
 SELECT *, CASE WHEN attendu = obtenu THEN 'OK' ELSE 'ANOMALIE' END AS verification
 FROM controles;
 
--- Q3 : lister les categories non traduites (2 categories, 13 produits).
-SELECT p.product_category_name, COUNT(*) AS nombre_produits
-FROM src.products p
-WHERE p.product_category_name IS NOT NULL
-  AND NOT EXISTS (
-      SELECT 1 FROM src.category_translation t
-      WHERE t.product_category_name = p.product_category_name
-        AND t.product_category_name_english IS NOT NULL
-  )
-GROUP BY p.product_category_name
-ORDER BY nombre_produits DESC;
+-- Q3 : CONTROLE DE LA QUALITE DES DONNEES
 
--- Q3 : lister les commandes delivered sans date (8 lignes).
-SELECT order_id, order_status
-FROM src.orders
-WHERE order_status = 'delivered' AND order_delivered_customer_date IS NULL;
-
--- Q3 : tableau recapitulatif defaut / nombre / unite / regle.
--- Les CTE ne creent aucune table physique.
--- On agrege articles et paiements separement pour eviter les doublons.
--- FULL JOIN inclut un montant absent ; NULL reste distinct de zero.
-WITH categories_sans_traduction AS (
-    SELECT p.product_category_name, COUNT(*) AS nombre_produits
-    FROM src.products p
-    WHERE p.product_category_name IS NOT NULL
-      AND NOT EXISTS (
-          SELECT 1 FROM src.category_translation t
-          WHERE t.product_category_name = p.product_category_name
-            AND t.product_category_name_english IS NOT NULL
-      )
-    GROUP BY p.product_category_name
-),
-articles AS (
-    SELECT order_id, SUM(price + freight_value) AS montant_attendu
+WITH articles AS (
+    SELECT order_id,
+           SUM(price + freight_value) AS montant_attendu
     FROM src.order_items
     GROUP BY order_id
 ),
 paiements AS (
-    SELECT order_id, SUM(payment_value) AS montant_paye
+    SELECT order_id,
+           SUM(payment_value) AS montant_paye
     FROM src.order_payments
     GROUP BY order_id
 ),
-controle_paiements AS (
-    SELECT COALESCE(a.order_id, p.order_id, o.order_id) AS order_id,
-           p.montant_paye - a.montant_attendu AS ecart,
-           CASE
-               WHEN a.montant_attendu IS NULL AND p.montant_paye IS NULL
-                    THEN 'Deux montants manquants'
-               WHEN a.montant_attendu IS NULL THEN 'Montant attendu manquant'
-               WHEN p.montant_paye IS NULL THEN 'Montant paye manquant'
-               WHEN p.montant_paye = a.montant_attendu THEN 'Coherent'
-               WHEN ABS(p.montant_paye - a.montant_attendu) <= 0.01
-                    THEN 'Ecart tolere'
-               WHEN p.montant_paye > a.montant_attendu THEN 'Ecart positif'
-               ELSE 'Ecart negatif'
-           END AS situation
-    FROM articles a
-    FULL JOIN paiements p ON a.order_id = p.order_id
-    FULL JOIN src.orders o
-        ON o.order_id = COALESCE(a.order_id, p.order_id)
-),
-situations(situation, regle_traitement) AS (
-    VALUES
-        ('Coherent', 'Aucune correction'),
-        ('Ecart tolere', 'Tolerance de 0.01 BRL ; conserver les valeurs'),
-        ('Ecart positif', 'Signaler ; conserver les valeurs'),
-        ('Ecart negatif', 'Signaler ; conserver les valeurs'),
-        ('Montant attendu manquant', 'Signaler ; ne pas inventer d article'),
-        ('Montant paye manquant', 'Signaler ; conserver les articles valides'),
-        ('Deux montants manquants', 'Signaler ; conserver les NULL')
-),
-controle_qualite(defaut, nombre, unite, regle_traitement) AS (
-    SELECT 'Commandes sans date de livraison', COUNT(*), 'commandes',
-           'Conserver NULL ; delai et retard non calculables'
-    FROM src.orders WHERE order_delivered_customer_date IS NULL
-    UNION ALL
-    SELECT 'Dont delivered sans date', COUNT(*), 'commandes',
-           'Signaler ; aucune date inventee'
+controle_qualite(defaut, nombre, regle_traitement) AS (
+
+    -- 1. Commandes sans date de livraison
+    SELECT
+        'Commandes sans date de livraison',
+        COUNT(*),
+        'Conserver NULL ; delai et retard non calculables'
     FROM src.orders
-    WHERE order_status = 'delivered' AND order_delivered_customer_date IS NULL
+    WHERE order_delivered_customer_date IS NULL
+
     UNION ALL
-    SELECT 'Produits sans categorie', COUNT(*), 'produits',
-           'Affecter inconnue aux deux libelles'
-    FROM src.products WHERE product_category_name IS NULL
+
+    -- 2. Produits sans categorie
+    SELECT
+        'Produits sans categorie',
+        COUNT(*),
+        'Affecter inconnue aux deux libelles'
+    FROM src.products
+    WHERE product_category_name IS NULL
+
     UNION ALL
-    SELECT 'Categories distinctes sans traduction', COUNT(*), 'categories',
-           'Conserver le portugais ; anglais non_traduite'
-    FROM categories_sans_traduction
+
+    -- 3. Produits avec categorie non traduite
+    SELECT
+        'Produits avec categorie non traduite',
+        COUNT(*),
+        'Conserver le portugais ; anglais non_traduite'
+    FROM src.products p
+    WHERE p.product_category_name IS NOT NULL
+      AND NOT EXISTS (
+          SELECT 1
+          FROM src.category_translation t
+          WHERE t.product_category_name =
+                p.product_category_name
+            AND t.product_category_name_english IS NOT NULL
+      )
+
     UNION ALL
-    SELECT 'Produits concernes par ces categories',
-           COALESCE(SUM(nombre_produits), 0)::BIGINT, 'produits',
-           'Conserver tous les produits'
-    FROM categories_sans_traduction
+
+    -- 4. Commandes avec plusieurs avis
+    SELECT
+        'Commandes avec plusieurs avis',
+        COUNT(*),
+        'Retenir le dernier avis'
+    FROM (
+        SELECT order_id
+        FROM src.order_reviews
+        GROUP BY order_id
+        HAVING COUNT(*) > 1
+    ) a
+
     UNION ALL
-    SELECT 'Commandes avec plusieurs avis', COUNT(*), 'commandes',
-           'Retenir le dernier avis selon review_answer_timestamp'
-    FROM (SELECT order_id FROM src.order_reviews GROUP BY order_id
-          HAVING COUNT(*) > 1) a
-    UNION ALL
-    SELECT s.situation, COUNT(p.situation), 'commandes', s.regle_traitement
-    FROM situations s
-    LEFT JOIN controle_paiements p ON s.situation = p.situation
-    GROUP BY s.situation, s.regle_traitement
-    UNION ALL
-    SELECT 'Total anomalies de paiement', COUNT(*), 'commandes',
-           'Exclure les paiements coherents et les ecarts toleres'
-    FROM controle_paiements
-    WHERE situation NOT IN ('Coherent', 'Ecart tolere')
+
+    -- 5. Ecarts significatifs de paiement
+    SELECT
+        'Commandes avec ecart de paiement > 0.01 BRL',
+        COUNT(*),
+        'Signaler les ecarts ; conserver les montants'
+    FROM articles a
+    JOIN paiements p ON a.order_id = p.order_id
+    WHERE ABS(p.montant_paye - a.montant_attendu) > 0.01
 )
+
 SELECT * FROM controle_qualite;
 
 -- Q4 : verification de la concordance STAGING / DW.

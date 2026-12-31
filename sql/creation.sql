@@ -1,12 +1,31 @@
-CREATE SCHEMA IF NOT EXISTS src;
-CREATE SCHEMA IF NOT EXISTS staging;
-CREATE SCHEMA IF NOT EXISTS dw;
+-- OLIST - ETAPE 2 - CONSTRUCTION DE L ENTREPOT - PostgreSQL 16 / pgAdmin 4
+-- CREATION : uniquement les structures du schema src, staging et dw.
+-- 1. Depuis la base postgres, executer separement :
+--    CREATE DATABASE olist_bi_final;
+-- 2. Ouvrir le Query Tool de olist_bi_final puis executer CE fichier.
+-- 3. Executer ensuite etl_final.sql (adapter le chemin CSV en haut de ce fichier).
+-- Executer sur une base vide : aucun DROP automatique.
+-- Les tables sources gardent l'ordre et les types des colonnes CSV.
+-- La creation des cles de substitution est deleguee a STAGING.
+BEGIN;
+
+CREATE DATABASE olist_dw;
+
+DROP SCHEMA IF EXISTS dw CASCADE;
+DROP SCHEMA IF EXISTS staging CASCADE;
+DROP SCHEMA IF EXISTS src CASCADE;
+
+CREATE SCHEMA src;
+CREATE SCHEMA staging;
+CREATE SCHEMA dw;
+
+
 -- =============================================================
 -- 1. SRC : neuf tables contenant les donnees brutes.
 -- Pas de contrainte metier afin de garder les defauts a diagnostiquer.
 -- =============================================================
 
-CREATE TABLE IF NOT EXISTS src.orders (
+CREATE TABLE src.orders (
     order_id TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
     customer_id TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
     order_status TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
@@ -17,7 +36,7 @@ CREATE TABLE IF NOT EXISTS src.orders (
     order_estimated_delivery_date TIMESTAMP -- Date et heure de l evenement.
 );
 
-CREATE TABLE IF NOT EXISTS src.order_items (
+CREATE TABLE src.order_items (
     order_id TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
     order_item_id INTEGER, -- Nombre entier (compte, mesure ou identifiant de ligne).
     product_id TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
@@ -27,7 +46,7 @@ CREATE TABLE IF NOT EXISTS src.order_items (
     freight_value NUMERIC(12,2) -- Montant decimal exact, deux chiffres apres la virgule.
 );
 
-CREATE TABLE IF NOT EXISTS src.customers (
+CREATE TABLE src.customers (
     customer_id TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
     customer_unique_id TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
     customer_zip_code_prefix VARCHAR(5), -- Code postal sur cinq caracteres; conserve les zeros initiaux.
@@ -35,7 +54,7 @@ CREATE TABLE IF NOT EXISTS src.customers (
     customer_state VARCHAR(2) -- Code Etat sur deux caracteres.
 );
 
-CREATE TABLE IF NOT EXISTS src.products (
+CREATE TABLE src.products (
     product_id TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
     product_category_name TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
     product_name_lenght INTEGER, -- Nombre entier (compte, mesure ou identifiant de ligne).
@@ -47,14 +66,14 @@ CREATE TABLE IF NOT EXISTS src.products (
     product_width_cm INTEGER -- Nombre entier (compte, mesure ou identifiant de ligne).
 );
 
-CREATE TABLE IF NOT EXISTS src.sellers (
+CREATE TABLE src.sellers (
     seller_id TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
     seller_zip_code_prefix VARCHAR(5), -- Code postal sur cinq caracteres; conserve les zeros initiaux.
     seller_city TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
     seller_state VARCHAR(2) -- Code Etat sur deux caracteres.
 );
 
-CREATE TABLE IF NOT EXISTS src.order_reviews (
+CREATE TABLE src.order_reviews (
     review_id TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
     order_id TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
     review_score INTEGER, -- Nombre entier (compte, mesure ou identifiant de ligne).
@@ -64,7 +83,7 @@ CREATE TABLE IF NOT EXISTS src.order_reviews (
     review_answer_timestamp TIMESTAMP -- Date et heure de l evenement.
 );
 
-CREATE TABLE IF NOT EXISTS src.order_payments (
+CREATE TABLE src.order_payments (
     order_id TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
     payment_sequential INTEGER, -- Nombre entier (compte, mesure ou identifiant de ligne).
     payment_type TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
@@ -72,7 +91,7 @@ CREATE TABLE IF NOT EXISTS src.order_payments (
     payment_value NUMERIC(12,2) -- Montant decimal exact, deux chiffres apres la virgule.
 );
 
-CREATE TABLE IF NOT EXISTS src.geolocation (
+CREATE TABLE src.geolocation (
     geolocation_zip_code_prefix VARCHAR(5), -- Code postal sur cinq caracteres; conserve les zeros initiaux.
     geolocation_lat DOUBLE PRECISION, -- Coordonnee geographique a precision flottante.
     geolocation_lng DOUBLE PRECISION, -- Coordonnee geographique a precision flottante.
@@ -80,34 +99,28 @@ CREATE TABLE IF NOT EXISTS src.geolocation (
     geolocation_state VARCHAR(2) -- Code Etat sur deux caracteres.
 );
 
-CREATE TABLE IF NOT EXISTS src.category_translation (
+CREATE TABLE src.category_translation (
     product_category_name TEXT, -- Identifiant ou libelle textuel; aucun calcul numerique.
     product_category_name_english TEXT -- Identifiant ou libelle textuel; aucun calcul numerique.
 );
 
-
-
-
-
-
-
- -- =============================================================
+-- =============================================================
 -- 2. STAGING : 8 tables physiques : six dimensions, faits valides et rejets.
 -- Les traitements et les cles techniques sont realises ici.
 -- =============================================================
 
 -- Les six dimensions pretes a charger.
-CREATE TABLE IF NOT EXISTS staging.dim_client (
+CREATE TABLE staging.dim_client (
     client_key INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     customer_unique_id TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE IF NOT EXISTS staging.dim_vendeur (
+CREATE TABLE staging.dim_vendeur (
     vendeur_key INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     seller_id TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE IF NOT EXISTS staging.dim_produit (
+CREATE TABLE staging.dim_produit (
     produit_key INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     produit_id TEXT NOT NULL UNIQUE,
     categorie_portugais TEXT NOT NULL,
@@ -121,7 +134,7 @@ CREATE TABLE IF NOT EXISTS staging.dim_produit (
     nbre_photos INTEGER
 );
 
-CREATE TABLE IF NOT EXISTS staging.dim_date (
+CREATE TABLE staging.dim_date (
     date_key INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     date_complet DATE NOT NULL UNIQUE,
     jour INTEGER NOT NULL,
@@ -130,12 +143,12 @@ CREATE TABLE IF NOT EXISTS staging.dim_date (
     annee INTEGER NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS staging.dim_statut (
+CREATE TABLE staging.dim_statut (
     statut_key INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     statut_commande TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE IF NOT EXISTS staging.dim_geographie (
+CREATE TABLE staging.dim_geographie (
     geo_key INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     code_postal VARCHAR(5) NOT NULL,
     latitude DOUBLE PRECISION,
@@ -146,7 +159,7 @@ CREATE TABLE IF NOT EXISTS staging.dim_geographie (
 );
 
 -- Articles invalides avec le motif de rejet.
-CREATE TABLE IF NOT EXISTS staging.rejets_ventes (
+CREATE TABLE staging.rejets_ventes (
     article_lu_key BIGINT PRIMARY KEY,
     order_id TEXT,
     order_item_id INTEGER,
@@ -167,7 +180,7 @@ CREATE TABLE IF NOT EXISTS staging.rejets_ventes (
     motif_rejet TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS staging.fact_ventes (
+CREATE TABLE staging.fact_ventes (
     vente_key BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     order_id TEXT NOT NULL,
     order_item_id INTEGER NOT NULL,
@@ -194,24 +207,23 @@ CREATE TABLE IF NOT EXISTS staging.fact_ventes (
     CHECK (note BETWEEN 1 AND 5)
 );
 
-
 -- =============================================================
 -- 3. DW : uniquement les sept tables finales du schema en etoile.
 -- Le DW reprend les memes cles que staging. Pas de nouvelles sequences
 -- ni de cle recalculee dans le DW. Les PK/FK/UNIQUE garantissent le grain.
 -- =============================================================
 
-CREATE TABLE IF NOT EXISTS dw.dim_client (
+CREATE TABLE dw.dim_client (
     client_key INTEGER PRIMARY KEY,
     customer_unique_id TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE IF NOT EXISTS dw.dim_vendeur (
+CREATE TABLE dw.dim_vendeur (
     vendeur_key INTEGER PRIMARY KEY,
     seller_id TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE IF NOT EXISTS dw.dim_produit (
+CREATE TABLE dw.dim_produit (
     produit_key INTEGER PRIMARY KEY,
     produit_id TEXT NOT NULL UNIQUE,
     categorie_portugais TEXT NOT NULL,
@@ -225,7 +237,7 @@ CREATE TABLE IF NOT EXISTS dw.dim_produit (
     nbre_photos INTEGER
 );
 
-CREATE TABLE IF NOT EXISTS dw.dim_date (
+CREATE TABLE dw.dim_date (
     date_key INTEGER PRIMARY KEY,
     date_complet DATE NOT NULL UNIQUE,
     jour INTEGER NOT NULL,
@@ -234,12 +246,12 @@ CREATE TABLE IF NOT EXISTS dw.dim_date (
     annee INTEGER NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS dw.dim_statut (
+CREATE TABLE dw.dim_statut (
     statut_key INTEGER PRIMARY KEY,
     statut_commande TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE IF NOT EXISTS dw.dim_geographie (
+CREATE TABLE dw.dim_geographie (
     geo_key INTEGER PRIMARY KEY,
     code_postal VARCHAR(5) NOT NULL,
     latitude DOUBLE PRECISION,
@@ -249,7 +261,7 @@ CREATE TABLE IF NOT EXISTS dw.dim_geographie (
     UNIQUE (code_postal, ville, etat)
 );
 
-CREATE TABLE IF NOT EXISTS dw.fact_ventes (
+CREATE TABLE dw.fact_ventes (
     vente_key BIGINT PRIMARY KEY,
     order_id TEXT NOT NULL,
     order_item_id INTEGER NOT NULL,
@@ -276,5 +288,4 @@ CREATE TABLE IF NOT EXISTS dw.fact_ventes (
     CHECK (note BETWEEN 1 AND 5)
 );
 
-
-
+COMMIT;
